@@ -48,7 +48,7 @@ ENV PATH="$PATH:$RBENV_ROOT/bin"
 ENV PATH="$PATH:$RBENV_ROOT/shims"
 
 ## Install jenv
-ENV JENV_ROOT="$HOME/.jenv"
+ENV JENV_ROOT="/root/.jenv"
 RUN git clone https://github.com/jenv/jenv.git $JENV_ROOT
 ENV PATH="$PATH:$JENV_ROOT/bin"
 RUN mkdir $JENV_ROOT/versions
