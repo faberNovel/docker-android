@@ -6,9 +6,10 @@ set -e
 # Usage of this script
 program_name=$0
 usage () {
-  echo "usage: $program_name [--android-api 29] [--build-tools "29.0.3"] [--build] [--test]"
+  echo "usage: $program_name [--android-api 29] [--build-tools "29.0.3"] [--platform android-29] [--build] [--test]"
   echo "  --android-api <androidVersion> Use specific Android version from \`sdkmanager --list\`"
   echo "  --build-tools <version>        Use specific build tools version"
+  echo "  --platform <name>              SDK platform package name (e.g. android-36, android-37.0)"
   echo "  --android-ndk                  Install Android NDK"
   echo "  --ndk-version <version>        Install a specific Android NDK version from \`sdkmanager --list\`"
   echo "  --gcloud                       Install the latest GCloud SDK version"
@@ -29,6 +30,7 @@ while true; do
   case "$1" in
     --android-api ) android_api="$2"; shift 2 ;;
     --build-tools ) android_build_tools="$2"; shift 2 ;;
+    --platform ) android_platform="$2"; shift 2 ;;
     --build ) build=true; shift ;;
     --test ) test=true; shift ;;
     --android-ndk ) android_ndk=true; shift ;;
@@ -43,6 +45,11 @@ done
 
 if [ -z "$android_api" ]; then
   echo "Missing --android-api parameter"
+  usage
+fi
+
+if [ -z "$android_platform" ]; then
+  echo "Missing --platform parameter"
   usage
 fi
 
@@ -93,11 +100,6 @@ if [ "$build" = true ]; then
     ndk_version_build_arg="--build-arg ndk_version=$ndk_version"
   fi
   echo $ndk_version_build_arg
-  # Since API 37, SDK platform packages are named android-<api>.<minor>
-  android_platform="android-$android_api"
-  if [ "$android_api" -ge 37 ]; then
-    android_platform="$android_platform.0"
-  fi
   set -x
   docker build \
     --build-arg android_api=$android_platform \
@@ -121,7 +123,7 @@ fi
 if [ "$test" = true ]; then
     tasks=$((tasks+1))
     echo "Testing image $full_image_name"
-    test_options="--check-base-tools --android-api $android_api --android-build-tools $android_build_tools"
+    test_options="--check-base-tools --android-api $android_api --android-platform $android_platform --android-build-tools $android_build_tools"
     if [ "$android_ndk" = true ]; then
         test_options="$test_options --android-ndk"
     fi

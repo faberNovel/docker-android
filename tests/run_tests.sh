@@ -13,6 +13,7 @@ usage() {
     echo " --android-api Tests apps compile and target SDK"
     echo " --gcloud Tests if gcloud SDK was installed"
     echo " --check-base-tools Test base tools setup like Java, Ruby and other"
+    echo " --android-platform SDK platform name used to compile (e.g. android-36)"
     echo " --android-build-tools Used android builds tools"
     echo " --large-test Run large tests on the image (Firebase Test Lab for example)"
     exit 1
@@ -24,13 +25,14 @@ while true; do
     --gcloud ) gcloud=true; shift ;;
     --check-base-tools ) check_base_tools=true; shift ;;
     --android-api ) android_api=$2; shift 2 ;;
+    --android-platform ) android_platform=$2; shift 2 ;;
     --android-build-tools ) android_build_tools=$2; shift 2 ;;
     --large-test ) large_test=true; shift ;;
     * ) break ;;
   esac
 done
 
-if [ -z "$android_api" ]; then
+if [ -z "$android_api" ] || [ -z "$android_platform" ]; then
   usage
 fi
 
@@ -65,12 +67,7 @@ if [ "$android_api" -ge 37 ]; then
   export ANDROID_GRADLE_TOOLS_VERSION="8.13.2"
   export GRADLE_OPTS="$GRADLE_OPTS -Dorg.gradle.project.android.suppressUnsupportedCompileSdk=37.0"
 fi
-# Since API 37, SDK platforms are named android-<api>.<minor>
-if [ "$android_api" -ge 37 ]; then
-  export COMPILE_SDK_VERSION="android-$android_api.0"
-else
-  export COMPILE_SDK_VERSION="android-$android_api"
-fi
+export COMPILE_SDK_VERSION="$android_platform"
 export BUILD_TOOLS_VERSION="$android_build_tools"
 export MIN_SDK_VERSION=21
 export TARGET_SDK_VERSION="$android_api"

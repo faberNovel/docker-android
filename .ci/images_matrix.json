@@ -2,19 +2,23 @@
     "android_api": [
         {
             "api": 34,
-            "build_tools": "34.0.0"
+            "build_tools": "34.0.0",
+            "platform": "android-34"
         },
         {
             "api": 35,
-            "build_tools": "35.0.0"
+            "build_tools": "35.0.0",
+            "platform": "android-35"
         },
         {
             "api": 36,
-            "build_tools": "36.0.0"
+            "build_tools": "36.0.0",
+            "platform": "android-36"
         },
         {
             "api": 37,
-            "build_tools": "37.0.0"
+            "build_tools": "37.0.0",
+            "platform": "android-37.0"
         }
     ],
     "android_ndk": [
