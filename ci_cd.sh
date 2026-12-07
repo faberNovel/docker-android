@@ -93,9 +93,14 @@ if [ "$build" = true ]; then
     ndk_version_build_arg="--build-arg ndk_version=$ndk_version"
   fi
   echo $ndk_version_build_arg
+  # Since API 37, SDK platform packages are named android-<api>.<minor>
+  android_platform="android-$android_api"
+  if [ "$android_api" -ge 37 ]; then
+    android_platform="$android_platform.0"
+  fi
   set -x
   docker build \
-    --build-arg android_api=android-$android_api \
+    --build-arg android_api=$android_platform \
     --build-arg android_build_tools="$android_build_tools" \
     --build-arg android_ndk="$android_ndk" \
     --build-arg gcloud="$gcloud" \
