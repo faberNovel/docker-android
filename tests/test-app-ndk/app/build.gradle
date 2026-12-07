@@ -3,7 +3,7 @@ apply plugin: 'kotlin-android'
 
 android {
     namespace 'com.fabernovel.testndkapp'
-    compileSdkVersion System.getenv("COMPILE_SDK_VERSION") as Integer
+    compileSdkVersion System.getenv("COMPILE_SDK_VERSION")
     buildToolsVersion System.getenv("BUILD_TOOLS_VERSION")
 
     defaultConfig {

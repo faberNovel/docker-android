@@ -59,7 +59,12 @@ fi
 export KOTLIN_VERSION="2.1.10"
 export GRADLE_VERSION="8.10"
 export ANDROID_GRADLE_TOOLS_VERSION="8.7.3"
-export COMPILE_SDK_VERSION="$android_api"
+# Since API 37, SDK platforms are named android-<api>.<minor>
+if [ "$android_api" -ge 37 ]; then
+  export COMPILE_SDK_VERSION="android-$android_api.0"
+else
+  export COMPILE_SDK_VERSION="android-$android_api"
+fi
 export BUILD_TOOLS_VERSION="$android_build_tools"
 export MIN_SDK_VERSION=21
 export TARGET_SDK_VERSION="$android_api"
