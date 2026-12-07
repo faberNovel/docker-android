@@ -59,6 +59,12 @@ fi
 export KOTLIN_VERSION="2.1.10"
 export GRADLE_VERSION="8.10"
 export ANDROID_GRADLE_TOOLS_VERSION="8.7.3"
+# API 37 minor-versioned platforms (android-37.0) need a more recent AGP
+if [ "$android_api" -ge 37 ]; then
+  export GRADLE_VERSION="8.13"
+  export ANDROID_GRADLE_TOOLS_VERSION="8.13.2"
+  export GRADLE_OPTS="$GRADLE_OPTS -Dorg.gradle.project.android.suppressUnsupportedCompileSdk=37.0"
+fi
 # Since API 37, SDK platforms are named android-<api>.<minor>
 if [ "$android_api" -ge 37 ]; then
   export COMPILE_SDK_VERSION="android-$android_api.0"
