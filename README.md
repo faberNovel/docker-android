@@ -34,8 +34,8 @@ keep track of missing native libraries and add them to the next image version.
 
 ## JDK support
 Images support multiple JDK, using [Jenv](https://www.jenv.be/).
-The default JDK is JDK 17, but JDK 11 and 8 are also supported (i.e. use `jenv global 1.8` to set JDK to verion 8).
-To choose a JDK, make sure the script executes on a bash shell, then use Jenv to set the desired version: 
+The default JDK is JDK 21, but JDK 17, 11 and 8 are also supported (i.e. use `jenv global 1.8` to set JDK to verion 8).
+To choose a JDK, make sure the script executes on a bash shell, then use Jenv to set the desired version:
 ```
 jobs:
   my_android_job:
@@ -63,7 +63,7 @@ on:
 
 jobs:
   my_android_job:
-    runs-on: ubuntu-22.04 # Works also with self hosted runner supporting docker
+    runs-on: ubuntu-24.04 # Works also with self hosted runner supporting docker
     container:
       image: docker://fabernovel/android:api-29-v1.1.0
 
@@ -76,7 +76,7 @@ jobs:
       with:
         bundler-cache: true
       env:
-        ImageOS: ubuntu20
+        ImageOS: ubuntu24
 
     - name: Gradle cache
       uses: actions/cache@v3
@@ -105,7 +105,7 @@ on:
 
 jobs:
   my_android_job:
-    runs-on: ubuntu-22.04 # Works also with self hosted runner supporting docker
+    runs-on: ubuntu-24.04 # Works also with self hosted runner supporting docker
 
   steps:
     - name: Checkout
@@ -146,9 +146,10 @@ You can change image settings via its [Dockerfile](https://github.com/faberNovel
 You can build, test, and deploy image using [ci_cd.sh](https://github.com/faberNovel/docker-android/blob/main/ci_cd.sh) script. You need to install docker first.
 All scripts must be POSIX compliants.
 ```sh
-usage: ./ci_cd.sh [--android-api 29] [--build-tools "29.0.3"] [--build] [--test]
+usage: ./ci_cd.sh [--android-api 29] [--build-tools "29.0.3"] [--platform android-29] [--build] [--test]
   --android-api <androidVersion> Use specific Android version from `sdkmanager --list`
   --build-tools <version>        Use specific build tools version
+  --platform <name>              SDK platform package name (e.g. android-36, android-37.0)
   --android-ndk                  Install Android NDK
   --gcloud                       Install Google Cloud SDK
   --ndk-version <version>        Install a specific Android NDK version from `sdkmanager --list`

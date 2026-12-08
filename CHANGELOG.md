@@ -1,5 +1,52 @@
 # Changelog
 
+## [v1.12.0](https://github.com/faberNovel/docker-android/tree/v1.12.0) (2026-12-08)
+
+[Full Changelog](https://github.com/faberNovel/docker-android/compare/v1.11.0...v1.12.0)
+
+**Merged pull requests:**
+
+- Migrate GitHub Actions to supported versions [\#148](https://github.com/faberNovel/docker-android/pull/148) ([flolom](https://github.com/flolom))
+- Add support for Android API 37 [\#147](https://github.com/faberNovel/docker-android/pull/147) ([flolom](https://github.com/flolom))
+- Use equals sign when declaring env variables [\#145](https://github.com/faberNovel/docker-android/pull/145) ([Amicite](https://github.com/Amicite))
+
+## [v1.11.0](https://github.com/faberNovel/docker-android/tree/v1.11.0) (2026-01-15)
+
+[Full Changelog](https://github.com/faberNovel/docker-android/compare/v1.10.1...v1.11.0)
+
+**Merged pull requests:**
+
+- add support for sdk 36 [\#144](https://github.com/faberNovel/docker-android/pull/144) ([camilosierrar](https://github.com/camilosierrar))
+
+## [v1.10.1](https://github.com/faberNovel/docker-android/tree/v1.10.1) (2025-10-16)
+
+[Full Changelog](https://github.com/faberNovel/docker-android/compare/v1.10.0...v1.10.1)
+
+**Merged pull requests:**
+
+- Fix : Release bug [\#140](https://github.com/faberNovel/docker-android/pull/140) ([camilosierrar](https://github.com/camilosierrar))
+
+## [v1.10.0](https://github.com/faberNovel/docker-android/tree/v1.10.0) (2025-09-09)
+
+[Full Changelog](https://github.com/faberNovel/docker-android/compare/v1.9.0...v1.10.0)
+
+**Merged pull requests:**
+
+- Update Ubuntu [\#139](https://github.com/faberNovel/docker-android/pull/139) ([camilosierrar](https://github.com/camilosierrar))
+
+## [v1.9.0](https://github.com/faberNovel/docker-android/tree/v1.9.0) (2025-04-03)
+
+[Full Changelog](https://github.com/faberNovel/docker-android/compare/v1.8.0...v1.9.0)
+
+**Closed issues:**
+
+- Add Docker Image for Android API 34 [\#122](https://github.com/faberNovel/docker-android/issues/122)
+- Android Studio Flamingo & JDK 17 [\#120](https://github.com/faberNovel/docker-android/issues/120)
+
+**Merged pull requests:**
+
+- add support for java 21 [\#136](https://github.com/faberNovel/docker-android/pull/136) ([camilosierrar](https://github.com/camilosierrar))
+
 ## [v1.8.0](https://github.com/faberNovel/docker-android/tree/v1.8.0) (2023-12-04)
 
 [Full Changelog](https://github.com/faberNovel/docker-android/compare/v1.7.0...v1.8.0)
@@ -10,9 +57,11 @@
 
 **Merged pull requests:**
 
+- Prepare release v1.8.0 [\#126](https://github.com/faberNovel/docker-android/pull/126) ([github-actions[bot]](https://github.com/apps/github-actions))
 - Add support for API 34 [\#125](https://github.com/faberNovel/docker-android/pull/125) ([flolom](https://github.com/flolom))
 - README: fix Docker Hub reference [\#124](https://github.com/faberNovel/docker-android/pull/124) ([perlun](https://github.com/perlun))
 - Added openjdk-17-jdk to the Dockerfile [\#123](https://github.com/faberNovel/docker-android/pull/123) ([AngeloAvv](https://github.com/AngeloAvv))
+- Prepare release v1.7.0 [\#117](https://github.com/faberNovel/docker-android/pull/117) ([github-actions[bot]](https://github.com/apps/github-actions))
 
 ## [v1.7.0](https://github.com/faberNovel/docker-android/tree/v1.7.0) (2023-02-09)
 

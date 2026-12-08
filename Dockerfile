@@ -1,4 +1,4 @@
-FROM ubuntu:20.04
+FROM ubuntu:24.04
 
 # Required for Jenv
 SHELL ["/bin/bash", "-c"]
@@ -12,7 +12,12 @@ RUN apt-get update && apt-get -y install locales && \
 ENV LANG=en_US.UTF-8
 
 ## Install dependencies
-RUN apt-get update && apt-get install --no-install-recommends -y \
+RUN apt-get clean && \
+  apt-get update && \
+  apt-get install -y software-properties-common && \
+  apt-get update && apt-get install --no-install-recommends -y \
+  openjdk-21-jdk \
+  openjdk-21-jdk \  
   openjdk-17-jdk \
   openjdk-11-jdk \
   openjdk-8-jdk \
@@ -37,20 +42,21 @@ RUN apt-get clean
 RUN rm -rf /var/lib/apt/lists/*
 
 ## Install rbenv
-ENV RBENV_ROOT "/root/.rbenv"
+ENV RBENV_ROOT="/root/.rbenv"
 RUN git clone https://github.com/rbenv/rbenv.git $RBENV_ROOT
-ENV PATH "$PATH:$RBENV_ROOT/bin"
-ENV PATH "$PATH:$RBENV_ROOT/shims"
+ENV PATH="$PATH:$RBENV_ROOT/bin"
+ENV PATH="$PATH:$RBENV_ROOT/shims"
 
 ## Install jenv
-ENV JENV_ROOT "$HOME/.jenv"
+ENV JENV_ROOT="/root/.jenv"
 RUN git clone https://github.com/jenv/jenv.git $JENV_ROOT
-ENV PATH "$PATH:$JENV_ROOT/bin"
+ENV PATH="$PATH:$JENV_ROOT/bin"
 RUN mkdir $JENV_ROOT/versions
-ENV JDK_ROOT "/usr/lib/jvm/"
+ENV JDK_ROOT="/usr/lib/jvm"
 RUN jenv add ${JDK_ROOT}/java-8-openjdk-amd64
 RUN jenv add ${JDK_ROOT}/java-11-openjdk-amd64
 RUN jenv add ${JDK_ROOT}/java-17-openjdk-amd64
+RUN jenv add ${JDK_ROOT}/java-21-openjdk-amd64
 RUN echo 'export PATH="$JENV_ROOT/bin:$PATH"' >> ~/.bashrc
 RUN echo 'eval "$(jenv init -)"' >> ~/.bashrc
 
@@ -75,7 +81,9 @@ ARG gcloud_url=https://dl.google.com/dl/cloudsdk/release/google-cloud-sdk.tar.gz
 ARG gcloud_home=/usr/local/gcloud
 ARG gcloud_install_script=${gcloud_home}/google-cloud-sdk/install.sh
 ARG gcloud_bin=${gcloud_home}/google-cloud-sdk/bin
-ENV PATH=${gcloud_bin}:${PATH}
+# Set the path to venv
+ENV VENV_PATH=/opt/venv
+ENV PATH=${VENV_PATH}/bin:${gcloud_bin}:${PATH}
 RUN if [ "$gcloud" = true ] ; \
   then \
     echo "Installing GCloud SDK"; \
@@ -84,34 +92,37 @@ RUN if [ "$gcloud" = true ] ; \
       python3 \
       python3-dev \
       python3-setuptools \
-      python3-pip && \
+      python3-pip \
+      python3-venv && \
     apt-get clean && rm -rf /var/lib/apt/lists/* && \
+    python3 -m venv ${VENV_PATH} && \
     mkdir -p ${gcloud_home} && \
     wget --quiet --output-document=/tmp/gcloud-sdk.tar.gz ${gcloud_url} && \
     tar -C ${gcloud_home} -xvf /tmp/gcloud-sdk.tar.gz && \
     ${gcloud_install_script} && \
-    pip3 uninstall crcmod && \
+    pip3 uninstall --yes crcmod && \
     pip3 install --no-cache-dir -U crcmod; \
   else \
     echo "Skipping GCloud SDK installation"; \
   fi
 
 ## Install Android SDK
-ARG sdk_version=commandlinetools-linux-6200805_latest.zip
+ARG sdk_version=commandlinetools-linux-17093898_latest.zip
 ARG android_home=/opt/android/sdk
-ARG android_api=android-34
-ARG android_build_tools=34.0.0
+ARG android_api=android-37.0
+ARG android_build_tools=37.0.0
 ARG android_ndk=false
 ARG ndk_version=26.1.10909125
 ARG cmake=3.22.1
-RUN mkdir -p ${android_home} && \
+RUN mkdir -p ${android_home}/cmdline-tools && \
     wget --quiet --output-document=/tmp/${sdk_version} https://dl.google.com/android/repository/${sdk_version} && \
-    unzip -q /tmp/${sdk_version} -d ${android_home} && \
+    unzip -q /tmp/${sdk_version} -d ${android_home}/cmdline-tools && \
+    mv ${android_home}/cmdline-tools/cmdline-tools ${android_home}/cmdline-tools/latest && \
     rm /tmp/${sdk_version}
 
 # Set environmental variables
-ENV ANDROID_HOME ${android_home}
-ENV PATH=${ANDROID_HOME}/emulator:${ANDROID_HOME}/tools:${ANDROID_HOME}/tools/bin:${ANDROID_HOME}/platform-tools:${PATH}
+ENV ANDROID_HOME=${android_home}
+ENV PATH=${ANDROID_HOME}/emulator:${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${PATH}
 
 RUN mkdir ~/.android && echo '### User Sources for Android SDK Manager' > ~/.android/repositories.cfg
 
