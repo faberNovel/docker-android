@@ -6,7 +6,7 @@ jobs:
   generate_matrix:
     runs-on: ubuntu-22.04
     container:
-      image: docker://alpine/git:v2.36.3
+      image: docker://alpine/git:v2.52.0
     outputs:
       matrix: ${{ steps.read.outputs.matrix }}
     steps:
@@ -17,7 +17,7 @@ jobs:
   job_compute_release_name:
     runs-on: ubuntu-22.04
     container:
-      image: docker://alpine/git:v2.36.3
+      image: docker://alpine/git:v2.52.0
     outputs:
       release_name: ${{ steps.step_compute_release_name.outputs.release_name }}
     steps:
@@ -32,7 +32,7 @@ jobs:
     needs: [job_compute_release_name, generate_matrix]
     runs-on: ubuntu-22.04
     container:
-      image: docker://docker:stable-git
+      image: docker://docker:git
       options: --name=runner
     strategy:
       matrix: ${{fromJson(needs.generate_matrix.outputs.matrix)}}
@@ -44,4 +44,4 @@ jobs:
         env:
           RELEASE_NAME: ${{ needs.job_compute_release_name.outputs.release_name }}
           DOCKERHUB_TOKEN: ${{ secrets.DEV_DOCKERHUB_TOKEN }}
-        run: ./ci_cd.sh --build --test --deploy --android-api ${{ matrix.android_api.api }} --build-tools ${{ matrix.android_api.build_tools }} ${{ matrix.android_ndk }} ${{ matrix.gcloud }}
+        run: ./ci_cd.sh --build --test --deploy --android-api ${{ matrix.android_api.api }} --build-tools ${{ matrix.android_api.build_tools }} --platform ${{ matrix.android_api.platform }} ${{ matrix.android_ndk }} ${{ matrix.gcloud }}

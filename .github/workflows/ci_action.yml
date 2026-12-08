@@ -9,7 +9,7 @@ jobs:
   build_and_test:
     runs-on: ubuntu-22.04
     container:
-      image: docker://docker:stable-git
+      image: docker://docker:git
     steps:
       - name: Checkout
         uses: actions/checkout@v2
