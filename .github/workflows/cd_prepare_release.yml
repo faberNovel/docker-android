@@ -12,7 +12,7 @@ jobs:
       matrix: ${{ steps.read.outputs.matrix }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - id: read
         run: .ci/extract_github_action_matrix_as.sh matrix
   job_compute_release_name:
@@ -28,7 +28,7 @@ jobs:
         run: |
           release_name=${GIT_REF#refs/heads/release/}
           echo "Release name=$release_name"
-          echo "::set-output name=release_name::$release_name"
+          echo "release_name=$release_name" >> "$GITHUB_OUTPUT"
 
   job_build_test_and_generate_desc:
     needs: [job_compute_release_name, generate_matrix]
@@ -40,7 +40,7 @@ jobs:
       matrix: ${{fromJson(needs.generate_matrix.outputs.matrix)}}
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
       - name: Build test deploy describe image
         env:
@@ -48,40 +48,51 @@ jobs:
         run: ./ci_cd.sh --build --test --desc --android-api ${{ matrix.android_api.api }} --build-tools ${{ matrix.android_api.build_tools }} --platform ${{ matrix.android_api.platform }} ${{ matrix.android_ndk }} ${{ matrix.gcloud }}
 
       - name: Upload image description
-        uses: actions/upload-artifact@v2-preview
+        uses: actions/upload-artifact@v7
         with:
           path: desc/output/*.md
-          name: images_description
+          name: images_description_${{ strategy.job-index }}
 
   job_create_pr:
     needs: [job_compute_release_name, job_build_test_and_generate_desc]
     runs-on: ubuntu-22.04
-    container:
-      image: docker://alpine/git:v2.52.0
+    env:
+      RELEASE_NAME: ${{ needs.job_compute_release_name.outputs.release_name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
 
       - name: Generate changelog file
-        uses: faberNovel/github-changelog-generator-action@v1.0.0-alpha02
-        with:
-          options: --token ${{ secrets.GITHUB_TOKEN }} --future-release ${{ needs.job_compute_release_name.outputs.release_name }}
+        env:
+          CHANGELOG_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gem install github_changelog_generator -v 1.18.1
+          github_changelog_generator --user "${GITHUB_REPOSITORY%%/*}" --project "${GITHUB_REPOSITORY#*/}" --future-release "$RELEASE_NAME"
 
       - name: Fetch images description
-        uses: actions/download-artifact@v2-preview
+        uses: actions/download-artifact@v8
         with:
-          name: images_description
+          pattern: images_description_*
+          merge-multiple: true
           path: images_description
 
       - name: Commit changes
-        uses: actions-x/commit@v6
-        with:
-          message: Add changelog and images description
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@localhost"
+          git add CHANGELOG.md images_description
+          git diff --cached --quiet || git commit -m "Add changelog and images description"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
 
       - name: Create pr
-        id: step_create_pr
-        uses: repo-sync/pull-request@v2
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          destination_branch: "main"
-          pr_title: "Prepare release ${{ needs.job_compute_release_name.outputs.release_name }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(gh pr list --head "$GITHUB_REF_NAME" --base main --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$GITHUB_REF_NAME" --base main --title "Prepare release $RELEASE_NAME" --body ""
+          fi

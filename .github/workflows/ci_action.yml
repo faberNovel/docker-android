@@ -12,7 +12,7 @@ jobs:
       image: docker://docker:git
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
       - name: Test action
         uses: ./
