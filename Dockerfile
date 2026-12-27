@@ -33,7 +33,8 @@ RUN apt-get clean && \
   # - fastlane-plugin-badge (curb)
   libcurl4 libcurl4-openssl-dev \
   # ruby-setup dependencies
-  libyaml-0-2 \
+  libyaml-dev \
+  libffi-dev \
   libgmp-dev \
   file
 
@@ -67,12 +68,12 @@ RUN git clone https://github.com/rbenv/ruby-build.git "$RBENV_ROOT"/plugins/ruby
 # Install ruby envs
 RUN echo “install: --no-document” > ~/.gemrc
 ENV RUBY_CONFIGURE_OPTS=--disable-install-doc
-RUN rbenv install 3.1.1
-RUN rbenv install 2.7.1
-RUN rbenv install 2.6.6
+RUN rbenv install 4.1.0
+RUN rbenv install 4.0.10
+RUN rbenv install 3.4.13
 
 # Setup default ruby env
-RUN rbenv global 3.1.1
+RUN rbenv global 4.1.0
 RUN gem install bundler:2.3.7
 
 # Install Google Cloud CLI
