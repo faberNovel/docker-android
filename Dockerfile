@@ -74,7 +74,7 @@ RUN rbenv install 3.4.13
 
 # Setup default ruby env
 RUN rbenv global 4.1.0
-RUN gem install bundler:2.3.7
+RUN gem install bundler:4.1.4
 
 # Install Google Cloud CLI
 ARG gcloud=false
