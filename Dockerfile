@@ -8,6 +8,7 @@ RUN ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime
 
 ## Use unicode
 RUN apt-get update && apt-get -y install locales && \
+    rm -rf /var/lib/apt/lists/* && \
     locale-gen en_US.UTF-8 || true
 ENV LANG=en_US.UTF-8
 
@@ -35,11 +36,9 @@ RUN apt-get clean && \
   # ruby-setup dependencies
   libyaml-0-2 \
   libgmp-dev \
-  file
-
-## Clean dependencies
-RUN apt-get clean
-RUN rm -rf /var/lib/apt/lists/*
+  file && \
+  apt-get clean && \
+  rm -rf /var/lib/apt/lists/*
 
 ## Install rbenv
 ENV RBENV_ROOT="/root/.rbenv"
